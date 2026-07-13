@@ -2,6 +2,9 @@ $ErrorActionPreference = "Stop"
 
 $base = "https://services.arcgis.com/Ej0PsM5Aw677QF1W/arcgis/rest/services/EPL_BusinessPoint/FeatureServer"
 $names = @("facilities", "inspections", "violations")
+$dataDir = Join-Path $PSScriptRoot "data"
+
+New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
 
 for ($layer = 0; $layer -le 2; $layer++) {
     $idResponse = Invoke-RestMethod -Method Post `
@@ -33,7 +36,7 @@ for ($layer = 0; $layer -le 2; $layer++) {
         }
     }
 
-    $output = Join-Path $PSScriptRoot "$($names[$layer]).csv"
+    $output = Join-Path $dataDir "$($names[$layer]).csv"
     $rows | Export-Csv $output -NoTypeInformation -Encoding utf8
     Write-Host "$($names[$layer]): $($rows.Count) records"
 }
